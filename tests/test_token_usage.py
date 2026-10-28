@@ -55,6 +55,7 @@ class TokenUsageTests(unittest.TestCase):
         self.log("other", [usage("other", "o", 999)])
         result = self.collect(2)
         self.assertEqual(result["total_tokens"], 170)
+        self.assertIsNone(result["partial_total_tokens"])
         self.assertEqual(result["subagent_tokens"], 70)
         self.assertEqual(result["response_count"], 3)
         self.assertEqual(
@@ -82,25 +83,49 @@ class TokenUsageTests(unittest.TestCase):
              ("child", "turn", "task"), ("child", "t2", "next")},
         )
 
-    def test_missing_child_does_not_return_partial_total(self):
+    def test_missing_child_returns_verified_lower_bound_only(self):
         self.log("parent", [usage("parent", "p", 10)])
         result = self.collect(1)
         self.assertIsNone(result["total_tokens"])
+        self.assertEqual(result["partial_total_tokens"], 10)
         self.assertIsNone(result["response_count"])
         self.assertEqual(result["segments"], [])
 
+    def test_lower_bound_includes_observed_child_usage(self):
+        self.log("parent", [usage("parent", "p", 10)])
+        self.log("child", [usage("child", "c", 20)], "parent")
+        result = self.collect(2)
+        self.assertIsNone(result["total_tokens"])
+        self.assertEqual(result["partial_total_tokens"], 30)
+
+    def test_missing_root_turn_keeps_verified_lower_bound(self):
+        self.log("parent", [usage("parent", "p", 10)])
+        result = self.collect(roots=["task", "next"])
+        self.assertEqual(result["status"], "unavailable")
+        self.assertEqual(result["partial_total_tokens"], 10)
+
     def test_conflicts_and_missing_responses_fail_closed(self):
         self.log("parent", [usage("parent", "p", 10), usage("parent", "p", 11)])
-        self.assertEqual(self.collect()["status"], "unavailable")
+        conflicting = self.collect()
+        self.assertEqual(conflicting["status"], "unavailable")
+        self.assertIsNone(conflicting["partial_total_tokens"])
         self.log("parent", [usage("parent", "p", 10, cumulative=30)])
-        self.assertIsNone(self.collect()["total_tokens"])
+        incomplete = self.collect()
+        self.assertIsNone(incomplete["total_tokens"])
+        self.assertEqual(incomplete["partial_total_tokens"], 10)
+
+    def test_counter_below_observed_usage_has_no_lower_bound(self):
+        self.log("parent", [usage("parent", "p", 10, cumulative=9)])
+        self.assertIsNone(self.collect()["partial_total_tokens"])
 
     def test_invalid_counts_and_legacy_logs_not_estimated(self):
         for value in (None, True, -1, "10"):
             self.log("parent", [usage("parent", "p", value)])
-            self.assertIsNone(self.collect()["total_tokens"])
+            result = self.collect()
+            self.assertIsNone(result["total_tokens"])
+            self.assertIsNone(result["partial_total_tokens"])
         self.log("parent", [{"type": "event_msg", "payload": {"type": "token_count"}}])
-        self.assertIsNone(self.collect()["total_tokens"])
+        self.assertIsNone(self.collect()["partial_total_tokens"])
 
     def test_partial_tail_and_malformed_complete_record(self):
         path = self.log("parent", [usage("parent", "p", 10)])

@@ -205,9 +205,11 @@ Chinese example: `Token 用量：总计 21,910,071；耗时：约 19 分钟；�
 
 Totals are through the last observed checkpoint; the current final reply and
 unflushed usage are not included. Cached/reasoning tokens are not added twice.
-Missing logs or incomplete coverage produce an explicit unavailable reason,
-never a fabricated count or a partial total labelled complete. Local log formats
-can change; other hosts require equivalent native usage support.
+Missing task-turn or subagent records produce `> <verified sum>` with a
+missing-record reason when the collector can verify a non-overlapping lower
+bound. Conflicting or invalid records still produce an explicit unavailable
+reason. A partial sum is never labelled complete. Local log formats can change;
+other hosts require equivalent native usage support.
 
 ## Repository layout
 

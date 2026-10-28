@@ -327,10 +327,13 @@ get_goal usage or a missing direct token tool is NOT grounds to skip local logs.
   to that inclusive number.
 - Report the last observed checkpoint, not an estimate of the current final
   reply. Completed child replies can be included once their records are flushed.
-- For missing logs, invalid counters, conflicting duplicates or incomplete
-  subagent coverage, report `Token usage: total unavailable (<specific reason>)`.
-  Never present a partial sum as the complete total. An explicitly verified
-  root-only figure may be labelled `orchestrator-only`, not total.
+- When the collector reports `partial_total_tokens` because some task turns or
+  subagents have no usage records, report the verified sum as a strict lower
+  bound with `>` and a brief missing-record reason. This includes every
+  observed orchestrator and subagent response, not only the orchestrator.
+  Never label it a complete total. For invalid counters, conflicting records,
+  unverifiable scope, or no verified positive sum, report total unavailable
+  with the specific reason instead.
 - On non-Codex hosts use verified native task usage with equivalent scope and
   deduplication; do not run the Codex parser against another host's logs.
 
@@ -367,7 +370,7 @@ display is not a substitute.
 Display every token count with comma thousands separators, for example
 `21910071` becomes `21,910,071` and `12500` becomes `12,500`. Keep the exact integer;
 do not abbreviate it as K/M or 万/亿, round it, or change raw numeric accounting
-records. This applies to total and orchestrator-only counts. Counts below 1,000
+records. This applies to complete totals and lower bounds. Counts below 1,000
 remain unchanged.
 
 English template:
@@ -376,9 +379,10 @@ English template:
 
 For example, a duration under one hour is `Elapsed time: about 8 minutes`;
 a longer duration is `Elapsed time: about 2 hours 8 minutes`.
-When only exclusive orchestrator accounting is available, use:
+When some task turns or subagents lack usage records but the collector returns
+`partial_total_tokens`, use:
 
-`Token usage: orchestrator-only 12,500 (subagent usage incomplete); Elapsed time: about 8 minutes; Subagents created: 2.`
+`Token usage: > 12,500 (some task turns lack usage records); Elapsed time: about 8 minutes; Subagents created: 2.`
 
 When a metric cannot be established, replace only that metric's value with
 `unavailable (<specific reason>)`. For example:
@@ -389,7 +393,7 @@ Chinese examples (format examples only; never reuse these numbers as usage):
 
 `Token 用量：总计 21,910,071；耗时：约 19 分钟；创建子代理：4 个。`
 
-`Token 用量：仅主代理 12,500（子代理用量不完整）；耗时：约 8 分钟；创建子代理：2 个。`
+`Token 用量： > 12,500 (部分任务回合缺少用量记录)；耗时：约 8 分钟；创建子代理：2 个。`
 
 `Token 用量：总计不可用（缺少完整任务用量记录）；耗时：约 1 小时 8 分钟；创建子代理：2 个。`
 
@@ -399,10 +403,11 @@ labels and unavailable examples elsewhere in this section describe semantics;
 translate them in the final line as illustrated above.
 
 Before sending final, check that all three metrics are present, numeric values
-have evidence and the correct task scope, token counts use thousands separators,
-labels and explanations match the conversation language, unavailable values have
-reasons, and the statistics line is the final content. If any check fails, fix the summary
-before sending. Never omit the entire completion-statistics line.
+have evidence and the correct task scope, incomplete totals use `>` only when
+`partial_total_tokens` is verified, token counts use thousands separators,
+labels and explanations match the conversation language, unavailable values
+have reasons, and the statistics line is the final content. If any check fails,
+fix the summary before sending. Never omit the entire completion-statistics line.
 
 Read [references/adapters.md](references/adapters.md#token-accounting) for
 host accounting boundaries and completion verification scenarios.

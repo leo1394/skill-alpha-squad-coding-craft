@@ -226,9 +226,25 @@ def collect(home, root_thread, root_turns, expected_subagents):
             "native_components": native_components,
         })
     ok = not errors
+    coverage_errors = {
+        "no root usage records for requested task",
+        "one or more requested root turns have no usage records",
+        "response totals do not match native turn counters; incomplete records",
+    }
+    missing_children = f"expected {expected_subagents} subagents, found usage for {child_count}"
+    if child_count < expected_subagents:
+        coverage_errors.add(missing_children)
+    counters_only_missing = all(
+        observed_turns.get(key, 0) <= total for key, total in turn_totals.items()
+    ) and all(key in turn_totals for key in observed_turns)
+    partial_total = sum(subtotals.values())
+    if (ok or not responses or partial_total == 0 or not set(errors) <= coverage_errors
+            or not counters_only_missing):
+        partial_total = None
     return {
         "status": "ok" if ok else "unavailable",
         "total_tokens": sum(subtotals.values()) if ok else None,
+        "partial_total_tokens": partial_total,
         "response_count": len(responses) if ok else None,
         "orchestrator_tokens": subtotals.get(root_thread),
         "subagent_tokens": sum(value for key, value in subtotals.items() if key != root_thread),

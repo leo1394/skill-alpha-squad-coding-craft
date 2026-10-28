@@ -36,10 +36,14 @@ cross-checks against native per-turn counters. It does not add cumulative thread
 snapshots, cached tokens, reasoning tokens, or another task's responses.
 
 Exit 0 / `status=ok` permits using `total_tokens`. Exit 2 / unavailable means
-coverage or evidence failed; report the specific reason, not a partial total or
-zero. If a child just finished and logs may not yet be flushed, wait briefly and
-retry once. Do not create agents or rerun their work merely to obtain telemetry.
-The collector never changes logs, configurations, permissions or sessions.
+coverage or evidence failed. When it also returns `partial_total_tokens`, the
+collector verified a positive sum of non-overlapping response records and the
+remaining errors are missing coverage only; display `> <partial_total_tokens>`
+with the missing-record reason. Otherwise report unavailable with the specific
+reason. Never label a partial sum as a complete total or infer zero. If a child
+just finished and logs may not yet be flushed, wait briefly and retry once. Do
+not create agents or rerun their work merely to obtain telemetry. The collector
+never changes logs, configurations, permissions or sessions.
 
 Local log schemas are version-dependent. Older `event_msg/token_count` snapshots
 alone are NOT used to infer task totals: they may include unrelated earlier work.
