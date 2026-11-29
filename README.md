@@ -6,6 +6,8 @@ roles without embedding provider-specific model identifiers.
 
 ## Features
 
+- Task sizing keeps simple work direct, uses a short plan for medium work, and
+  reserves an MVP brief and prioritization for complex product-scope tasks.
 - One provider-neutral `SKILL.md` core.
 - Capability-based fallback to sequential single-model roles for web AI chats
   and other hosts without subagents or controllable model/reasoning settings.

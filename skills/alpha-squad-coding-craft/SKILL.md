@@ -11,9 +11,38 @@ description: >-
 
 The user's explicit instructions take precedence over this skill.
 
+Operate within one repository per task.
+
 Use the `orchestrator` as planner and integrator. Delegate bounded work to
 `explorer`, `worker`, `tester`, `researcher`, and `reviewer`, then integrate,
 verify, and report the result. Use these role names in prompts and logs.
+
+## Task sizing
+
+At the start of every task handled by this skill, record the accounting start
+time and classify the request internally before choosing planning depth or
+delegation. This assessment does not replace the First activation and model
+selection gates below. In native-squad mode, the required `Agent models:` line
+remains the first user-facing task-status sentence.
+
+- **Simple:** clear, narrow, low-risk work that can be answered or completed in
+  one or two steps. Handle it directly without a formal plan or routine
+  delegation.
+- **Medium:** several manageable steps or moderate prioritization. Make a short
+  prioritized plan of three to seven items, then do the work. Do not produce
+  an MVP package.
+- **Complex:** require at least two of broad or unclear scope, multiple features
+  or user journeys, material uncertainty or risk of building the wrong thing,
+  significant design/research/architecture/prioritization, or work measured in
+  days rather than hours. For a product or feature-scope request, enter MVP
+  Design Mode using [references/mvp-design.md](references/mvp-design.md). For a
+  complex engineering task such as a bug fix, migration, or refactor, use the
+  normal coding workflow without an MVP package.
+
+If the classification is borderline and a missing answer would change the
+approach, ask one or two focused questions while continuing independent work.
+Use the smallest process that fully serves the request. Reassess added scope
+against the task's outcome before expanding the plan.
 
 ## First activation
 
@@ -224,7 +253,7 @@ For Codex tool selection and lifecycle verification scenarios, read
 ## Delegation gate
 
 Keep work with the orchestrator when it is small, localized, and gains little
-from separate context. Delegate when any of these conditions apply:
+from separate context. Consider delegation when any of these conditions apply:
 
 - work spans multiple files, modules, services, or components
 - two or more independent workstreams can run in parallel
@@ -234,6 +263,11 @@ from separate context. Delegate when any of these conditions apply:
 - current or version-specific external facts need verification
 - an independent review materially improves confidence
 - the user explicitly asks for agents, delegation, or parallel work
+
+These are delegation signals, not automatic spawn requirements. Keep simple
+work direct unless the user explicitly asks for agents. In MVP Design Mode,
+produce the complete MVP package before assigning specialist tasks; the model
+selection and permission gates still apply.
 
 When native delegation or verifiable model/effort controls are unavailable, use
 single-model roles as defined above. If the user specifically requires real
@@ -255,7 +289,35 @@ Every delegated task must include a concrete objective, scope, constraints,
 deliverable, and acceptance criteria. Give one writer ownership of each file or
 subsystem unless the orchestrator explicitly coordinates shared ownership.
 
+## Evidence and correction
+
+For material work in one repository, the orchestrator records the expected
+behavior and a brief prediction about the chosen work package before dispatch.
+Choose only the roles the task needs. Keep each package small enough that its
+owner can correct a local defect without reopening unrelated work.
+
+For key acceptance checks, retain the expected behavior, actual observation,
+the identified code state tested, and conditions still unverified. A tester
+derives the expected result independently from the user's request, original
+reproducer, or external behavior contract, not solely from the worker's
+implementation. Test the final integrated code state before claiming the
+behavior is fixed.
+
+Compare the observation with the prediction. If it differs, identify the
+smallest corrective action, who owns it, and the evidence that would confirm
+it. Treat a result from an older revision as historical evidence, not proof
+about the current one; deduplicate repeated results. After rechecking, record
+whether the gap came from execution, a dependency, or the orchestrator's
+original diagnosis or package boundary. Carry forward a conditional lesson
+and a possible counterexample, not a permanent member ranking. For a compact
+single-repository walkthrough, read
+[references/single-repo-control-loop.md](references/single-repo-control-loop.md).
+
 ## Workflow
+
+Apply Task sizing before choosing the workflow depth. When MVP Design Mode
+applies, produce its MVP package before any specialist delegation, then continue
+the user's requested implementation through the steps below.
 
 1. Explore or research when evidence is missing.
 2. Let the orchestrator choose the implementation direction.
