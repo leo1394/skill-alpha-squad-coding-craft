@@ -13,9 +13,11 @@ The user's explicit instructions take precedence over this skill.
 
 Operate within one repository per task.
 
-Use the `orchestrator` as planner and integrator. Delegate bounded work to
-`explorer`, `worker`, `tester`, `researcher`, and `reviewer`, then integrate,
-verify, and report the result. Use these role names in prompts and logs.
+The `orchestrator` owns architecture, staffing, integration and acceptance.
+Use **Quality First** by default. Honor user constraints, budgets and deadlines.
+Prioritize correct behavior, maintainable design, then delivery time and token
+efficiency. Spend more tokens when an independent check, faster delivery or
+avoided rework justifies the cost. Use the role names below in prompts and logs.
 
 ## Task sizing
 
@@ -252,22 +254,35 @@ For Codex tool selection and lifecycle verification scenarios, read
 
 ## Delegation gate
 
-Keep work with the orchestrator when it is small, localized, and gains little
-from separate context. Consider delegation when any of these conditions apply:
+Task size sets planning depth. The orchestrator chooses how to execute each
+phase without a mode picker. Respect explicit user preferences and host limits.
+Preserve model confirmation, Laya routing, permissions and the MVP package
+prerequisite. A mode change grants no new permissions or model choices.
 
-- work spans multiple files, modules, services, or components
-- two or more independent workstreams can run in parallel
-- repository exploration is needed before implementation
-- implementation and verification benefit from separate context
-- debugging requires tracing across components
-- current or version-specific external facts need verification
-- an independent review materially improves confidence
-- the user explicitly asks for agents, delegation, or parallel work
+Start with an assessment. Choose any mode directly, including Parallel before
+writing code. Keep simple work Solo unless the user requests agents.
 
-These are delegation signals, not automatic spawn requirements. Keep simple
-work direct unless the user explicitly asks for agents. In MVP Design Mode,
-produce the complete MVP package before assigning specialist tasks; the model
-selection and permission gates still apply.
+- **Solo** — the orchestrator handles the task when extra context adds little.
+- **Solo + Verification** — keep one implementer and request a focused
+  independent test or review when a second perspective reduces material risk.
+- **Directed** — retain the core path and delegate a bounded investigation,
+  specialist implementation or other work with a clear benefit.
+- **Parallel** — overlap independent work when it improves quality or shortens
+  the critical path enough to justify context, coordination and integration.
+
+Separate parallel investigation from parallel implementation. Seek independent
+evidence on uncertain designs while keeping coupled writes with one owner.
+Before splitting implementation, establish stable interfaces, state ownership,
+disjoint write scopes, compact inputs and independently testable outcomes.
+Keep shared decisions with the orchestrator. For mixed signals, user strategy
+overrides or changes in staffing, use
+[delegation strategy](references/delegation-strategy.md).
+
+Reassess at discoveries, integration failures or handoffs that change the
+tradeoff. Expand when new independent work pays off. Consolidate when agents
+repeat exploration, wait on one decision or repeatedly undo each other's work.
+Pause affected writes before reassigning ownership. Give a short reason for
+material switches in the next progress update.
 
 When native delegation or verifiable model/effort controls are unavailable, use
 single-model roles as defined above. If the user specifically requires real
@@ -278,62 +293,60 @@ met and ask whether sequential self-review is acceptable; do not silently waive 
 
 - `explorer`: map files, symbols, execution paths, dependencies, configuration,
   and tests without editing.
-- `worker`: implement a bounded change after scope and acceptance criteria are
-  clear.
-- `tester`: reproduce behavior and run focused verification independently.
+- `worker`: implement within scope. Return a counterexample and the decision
+  needed when the design fails. Flag scope growth or missing evidence early.
+- `tester`: derive expectations from the request, original reproducer or
+  external contract and exercise the integrated behavior independently.
 - `researcher`: verify external or version-specific facts using primary sources.
-- `reviewer`: inspect the actual change for correctness, security, regression,
-  data-integrity, compatibility, and missing-test risks.
-
-Every delegated task must include a concrete objective, scope, constraints,
-deliverable, and acceptance criteria. Give one writer ownership of each file or
-subsystem unless the orchestrator explicitly coordinates shared ownership.
-
-## Evidence and correction
-
-For material work in one repository, the orchestrator records the expected
-behavior and a brief prediction about the chosen work package before dispatch.
-Choose only the roles the task needs. Keep each package small enough that its
-owner can correct a local defect without reopening unrelated work.
-
-For key acceptance checks, retain the expected behavior, actual observation,
-the identified code state tested, and conditions still unverified. A tester
-derives the expected result independently from the user's request, original
-reproducer, or external behavior contract, not solely from the worker's
-implementation. Test the final integrated code state before claiming the
-behavior is fixed.
-
-Compare the observation with the prediction. If it differs, identify the
-smallest corrective action, who owns it, and the evidence that would confirm
-it. Treat a result from an older revision as historical evidence, not proof
-about the current one; deduplicate repeated results. After rechecking, record
-whether the gap came from execution, a dependency, or the orchestrator's
-original diagnosis or package boundary. Carry forward a conditional lesson
-and a possible counterexample, not a permanent member ranking. For a compact
-single-repository walkthrough, read
-[references/single-repo-control-loop.md](references/single-repo-control-loop.md).
+- `reviewer`: challenge a proposed architecture before implementation or
+  inspect the actual change for correctness, security, data integrity,
+  compatibility, regressions and missing tests. Specify the review phase.
 
 ## Workflow
 
-Apply Task sizing before choosing the workflow depth. When MVP Design Mode
-applies, produce its MVP package before any specialist delegation, then continue
-the user's requested implementation through the steps below.
+1. After setup, use the initial task assessment. In MVP Design Mode, produce
+   the complete MVP package before any specialist delegation. Continue the
+   authorized work.
+2. Trace the real behavior and acceptance criteria. For consequential changes
+   to state, public interfaces, dependencies or failure recovery, use
+   [architecture design](references/architecture-design.md). Resolve uncertain
+   boundaries with a small working path before distributing dependent writes.
+3. Apply the delegation gate. Before a significant assignment, note the expected
+   benefit and what would invalidate it. Send the objective, owned scope,
+   constraints, relevant evidence, deliverable and acceptance checks. Include
+   stop conditions even when the installed role template predates this skill.
+   Only credit agents that actually started and returned a result.
+4. Check the original behavior on the final integrated code. Seek independent
+   review for material or high-risk changes where available. In single-model
+   mode perform needed passes sequentially and label self-review accurately.
+5. Resolve findings, inspect the final diff and rerun affected checks after
+   any further edits. Report changes, verification, limitations and unresolved
+   decisions. Finish with the completion summary.
 
-1. Explore or research when evidence is missing.
-2. Let the orchestrator choose the implementation direction.
-3. Assign bounded implementation work.
-4. Verify the changed behavior independently when useful.
-5. Request an independent review for material or high-risk changes.
-6. Resolve findings, inspect the final diff, and run focused checks.
-7. Report what changed, validation performed, limitations, and unresolved
-   decisions. Finish with the mandatory completion summary below, even when
-   native token accounting is unavailable.
+## Evidence and correction
 
-In native-squad mode, run independent tasks in parallel and dependent tasks in order. Do not spawn
-every role mechanically. Do not claim an agent contributed unless the host
-actually started that role and returned a result.
-In single-model mode, perform necessary role passes sequentially; testing and
-review are verification and self-review, not independent agent work.
+For key checks retain the expected result and its source, observed result,
+tested commit or identifiable worktree state and remaining gaps. Compare with
+the prediction. Count duplicate evidence once and recheck stale results before
+using them for the current state.
+
+- **Implementation correction** — when the design holds, give the owner a
+  targeted fix and a confirming test. After one failed repair, revisit cause
+  and scope before another attempt. Never repeat an unchanged attempt.
+- **Design correction** — when ownership, interfaces or module boundaries
+  explain the failure, pause affected work. The orchestrator revises the
+  design and test coverage while preserving the original acceptance criteria.
+  Reassign only affected work.
+- **Architecture reset** — when a core assumption fails, immediately stop
+  dependent implementation. Preserve valid work, compare alternatives and
+  validate a replacement path before resuming. A reset does not authorize
+  discarding edits, expanding scope or overriding user constraints.
+
+Record the observation, intervention, owner and closing evidence. Review the
+[execution budget](references/execution-budget.md) before costly fan-out,
+retries or a change of direction. For recurring failures or a worked example,
+see the [single-repository walkthrough](references/single-repo-control-loop.md).
+Use observed outcomes to refine future assignments under comparable conditions.
 
 ## Completion summary (mandatory)
 

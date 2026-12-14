@@ -16,7 +16,9 @@ unverified model-assignment lines or a model-selection popup. Proceed with the
 requested task; no separate fallback approval is needed unless the user's task
 explicitly requires genuine agents, independent review, or a new permission.
 
-Use the same conversation for the necessary passes:
+Apply the same Quality First priorities, architecture decisions and correction
+rules in sequence. Keep one owner and use self-review to challenge important
+design choices before coding. Use only the necessary passes in this conversation.
 
 1. Orchestrator: define objective, constraints and acceptance checks.
 2. Explorer/researcher: gather only the evidence needed for the task.

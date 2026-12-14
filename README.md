@@ -6,6 +6,8 @@ roles without embedding provider-specific model identifiers.
 
 ## Features
 
+- Quality First is the default. The orchestrator adapts staffing to each phase,
+  prioritizing correctness, maintainability and delivery time over token savings.
 - Task sizing keeps simple work direct, uses a short plan for medium work, and
   reserves an MVP brief and prioritization for complex product-scope tasks.
 - One provider-neutral `SKILL.md` core.
@@ -19,6 +21,25 @@ roles without embedding provider-specific model identifiers.
 - Mandatory final token, elapsed-time, and subagent summary; unavailable metrics
   retain an explicit reason instead of suppressing the summary.
 - Portable and Codex/Claude compatibility manifests for marketplace packaging.
+
+## Execution strategy
+
+The orchestrator selects a mode without an extra prompt. A complex change can
+stay with one writer. Independent investigations can run concurrently even when
+the implementation shares state. Model selection and confirmation still apply.
+
+| Mode | Example |
+| --- | --- |
+| Solo | Fix a localized issue with an existing regression check. |
+| Solo + Verification | Keep a coupled state machine with one writer and have a tester replay transitions. |
+| Directed | Own the upload lifecycle and delegate a bounded compression adapter. |
+| Parallel | Build independent adapters against a proven interface, then integrate them. |
+
+Specify Balanced, Speed First or Economy in the task to change the tradeoff.
+The [delegation strategy](skills/alpha-squad-coding-craft/references/delegation-strategy.md)
+covers switching modes. A failed assumption can trigger a local repair, a
+boundary change or a new architecture. The orchestrator verifies the final
+behavior and weighs extra tokens against quality, time saved and rework avoided.
 
 ## Install
 
