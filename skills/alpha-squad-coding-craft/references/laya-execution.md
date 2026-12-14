@@ -6,10 +6,18 @@ helper does not spawn, reserve a slot, authorize actions or change a model.
 
 ## Before dispatch
 
-Retain one stage ledger for each bounded work unit, keyed by stable run/stage
-IDs. Role changes, new decision IDs, new events and resumed native calls do not
-reset its budget. A real new model attempt gets a new local attempt_ref; native
-identity is recorded separately. Do not split or rename stages to evade limits.
+Keep the same `run_id`, `stage_id` and attempt ledger for the same bounded
+work across mode, model, owner, role or decision changes, including resumed
+work and redesigns. A planning change alone consumes no attempt. A real new
+model attempt gets a fresh `attempt_ref` and the next ordinal in that ledger.
+Record native identity separately. Update the snapshot when facts change.
+
+Independent parallel units in the same run can have distinct stage IDs and
+ledgers when each has its own deliverable and acceptance check. For example,
+two independent adapters share a run but use separate stages. If one adapter
+moves from Parallel to Directed for repair, carry its entire ledger forward.
+A return to Solo preserves earlier attempts and required checks. Never move a
+retry to a fresh stage or pool unused attempts across stages.
 
 Default policy `bounded-attempts-v1`: initial attempt, at most one targeted
 same-pair repair with new evidence/direction, then at most one authorized

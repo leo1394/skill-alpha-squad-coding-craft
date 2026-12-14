@@ -21,7 +21,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--force-skill",
         action="store_true",
-        help="Update files in an existing skill installation",
+        help="Update an existing standalone skill (Oh My Laya installations are protected)",
     )
     parser.add_argument(
         "--force-agents",
@@ -45,6 +45,13 @@ def install_skill(home: Path, *, force: bool, dry_run: bool) -> None:
         raise OSError(f"refusing to replace symlink: {target}")
     if target.exists() and not target.is_dir():
         raise OSError(f"skill target is not a directory: {target}")
+    marker = target / ".oh-my-laya.manifest.json"
+    if os.path.lexists(marker):
+        message = f"Oh My Laya manages {target}. Upgrade through Oh My Laya."
+        if force:
+            raise OSError(f"refusing --force-skill. {message}")
+        print(f"skip existing skill. {message}")
+        return
     if target.exists() and not force:
         print(f"skip existing skill {target}")
         return

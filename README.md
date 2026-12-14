@@ -66,7 +66,7 @@ Set-Location alpha-squad-coding-craft
 ```
 
 Python 3 is required. Existing skill and Agent files are preserved by default.
-To update an installed skill or intentionally replace role files, use:
+To update a standalone skill or intentionally replace role files, use:
 
 ```bash
 ./setup.sh --force-skill
@@ -75,6 +75,11 @@ To update an installed skill or intentionally replace role files, use:
 
 PowerShell uses `-ForceSkill` and `-ForceAgents`. Start a new Codex session
 after installation.
+
+If the target contains `.oh-my-laya.manifest.json`, use Oh My Laya to upgrade
+the skill. The standalone installer skips that skill by default. An explicit
+`--force-skill` or `-ForceSkill` fails before any skill or role changes, even
+in a dry run. Keep the manifest so local changes remain identifiable.
 
 For hosts with a native plugin or skill manager, install the repository through
 that mechanism instead. The distributable skill is located at:
@@ -193,8 +198,14 @@ orchestrator's exact pair; ordinary reviews use your reviewer configuration.
 
 Alpha Squad applies accepted recommendations to native subagent spawn parameters;
 MCP does not spawn agents or grant execution permissions. Missing or incompatible
-Laya falls back to standalone manual selection. Oh My Laya installs this skill
-from this repository's latest default branch; there is no duplicated skill source.
+Laya falls back to standalone manual selection. Oh My Laya uses its bundled
+Alpha Squad checkout or a pinned revision. A new upstream commit alone does
+not upgrade an existing installation.
+
+Alpha Squad chooses the [execution mode](skills/alpha-squad-coding-craft/references/laya-routing.md#execution-modes)
+and requests routes only for the roles needed. Mode changes retain the same
+[attempt budget](skills/alpha-squad-coding-craft/references/laya-execution.md#before-dispatch)
+for the same work unit.
 
 If Laya exposes its optional feedback tool, Alpha Squad can submit redacted
 assignment, test, review, outcome, user-choice, and usage events under separate

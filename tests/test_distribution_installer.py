@@ -57,6 +57,38 @@ class DistributionInstallerTest(unittest.TestCase):
             self.assertEqual(forced.returncode, 0, forced.stderr)
             self.assertIn('name = "explorer"', explorer.read_text(encoding="utf-8"))
 
+    def test_laya_marker_protects_skill_before_forced_role_updates(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            home = Path(temporary_directory) / "codex"
+            target = home / "skills/alpha-squad-coding-craft"
+            target.mkdir(parents=True)
+            skill = target / "SKILL.md"
+            skill.write_bytes(b"custom goal workflow")
+            marker = target / ".oh-my-laya.manifest.json"
+            marker.write_bytes(b'{"directories":[],"files":{}}')
+            role = home / "agents/worker.toml"
+            role.parent.mkdir()
+            role.write_bytes(b"custom role")
+
+            preview = self.run_installer(home, "--dry-run")
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            self.assertIn("Oh My Laya", preview.stdout)
+            for options in (("--dry-run",), ("--force-agents",)):
+                result = self.run_installer(home, "--force-skill", *options)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Oh My Laya", result.stderr)
+                self.assertEqual(skill.read_bytes(), b"custom goal workflow")
+                self.assertEqual(marker.read_bytes(), b'{"directories":[],"files":{}}')
+                self.assertEqual(role.read_bytes(), b"custom role")
+                self.assertFalse((target / "references").exists())
+                self.assertFalse((role.parent / "explorer.toml").exists())
+
+            marker.write_bytes(b"incomplete")
+            result = self.run_installer(home, "--force-skill")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(marker.read_bytes(), b"incomplete")
+            self.assertEqual(skill.read_bytes(), b"custom goal workflow")
+
     def test_dry_run_writes_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             home = Path(temporary_directory) / "codex"

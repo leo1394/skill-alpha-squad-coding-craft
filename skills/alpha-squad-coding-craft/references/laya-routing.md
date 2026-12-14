@@ -49,6 +49,25 @@ not permission to execute a task. Non-auto execution selections are session-only
 If the host cannot display all steps in one request, report the limitation rather
 than silently splitting the flow. Keep async input pending until actual submission.
 
+## Execution modes
+
+Apply Alpha Squad's delegation gate first. The orchestrator selects and revises
+the mode. Laya assesses the requested work and recommends authorized model
+settings. Mode changes alone require no new picker. Keep the existing setup,
+required reviews, role authorization and separate feedback consent.
+
+| Mode | Routing decision |
+| --- | --- |
+| Solo | Keep execution with the orchestrator. Skip optional child routes. |
+| Solo + Verification | Keep one writer. Request only the needed `tester` or `reviewer` checks. |
+| Directed | Request the specific role for a bounded assignment. Keep shared decisions with the orchestrator. |
+| Parallel | Assess each independent unit. Name `explorer` or `researcher` for investigation. Request `worker` only for ready implementation with separate write ownership. |
+
+Use `reviewer` for both architecture and implementation review. Describe the
+phase and evidence in the task. If the installed role only reviews code, follow
+the [architecture review fallback](architecture-design.md#challenge-the-design).
+Do not introduce mode or phase fields into an existing wire schema.
+
 ## Before a necessary spawn
 
 ### Opt-in structured orchestration
@@ -69,6 +88,13 @@ user or applicable Skill. A parent assessment does not classify different child
 tasks. Same-snapshot role calls may reuse raw assessment inside the worker, but
 each returned role route still needs current authorization and host validation.
 
+For structured requests, put the actual roles needed for this unit in
+`required_roles` and request each role through `advisor.role`. Independence
+alone never justifies a writer. If older Laya suggests a worker for an empty
+role list, skip that optional worker. If a needed route is missing, reconcile
+the inputs and obtain a valid route before dispatch. Preserve mandatory review
+even when optional execution collapses to Solo.
+
 Consume `orchestration_plan` directly; do not ask another model to rewrite it.
 `direct` means no optional child; required validation still runs. `delegate`
 permits considering only required roles with useful bounded work, not spawning
@@ -87,8 +113,10 @@ Cached raw Laya usage describes its source evaluation, not fresh inference.
 For this opt-in policy, read [laya-execution.md](laya-execution.md) before the
 first dispatch for the stage ledger, bounded retry check and actual receipts.
 
-Apply Alpha Squad's delegation gate first. Assess each bounded subtask (or reuse
-an identical assessment only while scope, policy and model availability match).
+### Role assessment
+
+Assess each bounded subtask. Reuse an assessment only while scope, evidence,
+policy and model availability still match.
 Call `laya_tell_me` with a short factual state and:
 
 ```json
